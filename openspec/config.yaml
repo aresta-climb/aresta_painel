@@ -1,0 +1,21 @@
+# SPDX-FileCopyrightText: Copyright (C) 2026 Aresta Climb Contributors
+# SPDX-License-Identifier: MPL-2.0
+
+schema: spec-driven
+
+context: |
+  Stack tecnológica: React 19, TypeScript estrito, Vite, Tailwind CSS, Apache ECharts, @sentry/react, @supabase/supabase-js, Vitest (100% de cobertura), Cloudflare Workers Static Assets (Service Binding PAINEL_API).
+  Domínio: aresta_painel - Painel privado de observabilidade operacional, métricas de uso/croquis, saúde climática e explorador client-side de dados abertos (.binarypb) do ecossistema Aresta Climb.
+
+  IMPORTANTE: Você DEVE seguir rigorosamente os princípios de engenharia definidos no arquivo `AGENTS.md` na raiz do repositório.
+  GOVERNANÇA PEA: É PROIBIDO criar uma mudança OpenSpec para funcionalidade nova sem referenciar uma `PEA-NNNN` aprovada e integrada na branch `main` em `aresta_api/peas/` (sem campo `Status` de exceção como `Rascunho` ou `Rejeitada`).
+
+rules:
+  proposal:
+    - OBRIGATÓRIO estar escrito em português brasileiro (PT-BR).
+    - Referenciar a `PEA-NNNN` aprovada e aderir integralmente ao AGENTS.md.
+  tasks:
+    - OBRIGATÓRIO estar escrito em português brasileiro (PT-BR).
+    - Seguir TDD estrito (Red -> Green -> Refactor), espelhamento 1:1, 100% de cobertura e cabeçalhos SPDX MPL-2.0.
+  design:
+    - OBRIGATÓRIO estar escrito em português brasileiro (PT-BR).
