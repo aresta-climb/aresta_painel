@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: MPL-2.0
 
 /**
- * Módulo 3: Saúde dos Backends, disponibilidade dos 12 alvos, métricas da VM GCP
+ * Módulo 3: Saúde dos Backends, disponibilidade dos 13 alvos, métricas da VM GCP
  * e estado operacional do banco Supabase (janela máxima de 90 dias).
  */
 
@@ -55,7 +55,7 @@ export function PaginaSaudeBackends({ token, api }: PropsPaginaSaudeBackends) {
       <header>
         <h2 className="text-xl font-bold text-white">Saúde dos Backends</h2>
         <p className="text-sm text-slate-400">
-          Sondas sintéticas dos 12 alvos, métricas da VM GCP (Docker/Umami) e
+          Sondas sintéticas dos 13 alvos, métricas da VM GCP (Docker/Umami) e
           banco Supabase (limite de 90 dias).
         </p>
       </header>
