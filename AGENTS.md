@@ -46,8 +46,8 @@ Essa regra é garantida em CI pelo teste de arquitetura `test/arquitetura/cabeca
 ## X. Proibição Absoluta de Dados Mockados ou Inventados em Produção
 - Zero métricas sintéticas, listas de exemplo ou *placeholders* disfarçados de dados reais em `src/` ou `worker/`. Quando a fonte retornar indisponibilidade ou `latencia_pendente_cadastro_ga4: true`, a UI exibe explicitamente o estado real.
 
-## XI. Governança de PEAs, OpenSpec e Pull Requests
-- Toda funcionalidade nova exige `PEA-NNNN` aprovada na `main` de `aresta_api` + OpenSpec local em `openspec/` antes de código de produção;
+## XI. Governança de PMAs, OpenSpec e Pull Requests
+- Toda funcionalidade nova exige `PMA-NNNN` aprovada na `main` de `aresta_api/pmas/` (sem campo `Status` de exceção como `Rascunho` ou `Rejeitada`) + OpenSpec local em `openspec/` antes de código de produção (caso não exista PMA aprovada, interrompa e conduza `/explorar-pma` → `/grill-me` → `/propor-pma`);
 - Todos os commits devem ser assinados com DCO (`git commit -s`), mantendo o submódulo `aresta_api` sempre íntegro.
 
 ## XII. Fronteiras de Repositório e Contratos Canônicos em `aresta_api`
