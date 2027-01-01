@@ -8,7 +8,10 @@
  */
 
 import { useEffect, useState } from "react";
-import type { RespostaAnalyticsPanorama } from "../../aresta_api/openapi/generated/ts/painel.ts";
+import type {
+  RespostaAnalyticsPanorama,
+  ResumoUmamiWebPainel,
+} from "../../aresta_api/openapi/generated/ts/painel.ts";
 import { FiltroPeriodoPainel } from "../componentes/FiltroPeriodoPainel.tsx";
 import {
   calcularIntervaloPadraoUtc,
@@ -27,7 +30,41 @@ export interface PropsPaginaPanorama {
   onSelecionarCroqui: (croquiId: string) => void;
 }
 
-/** Visão executiva de uso do app (GA4) e portal institucional (Umami). */
+function CartaoUmami({
+  titulo,
+  dados,
+}: {
+  titulo: string;
+  dados: ResumoUmamiWebPainel;
+}) {
+  return (
+    <div className="rounded-xl border border-slate-800 bg-slate-900 p-4">
+      <h3 className="text-sm font-semibold text-white">{titulo}</h3>
+      <div className="mt-3 grid grid-cols-3 gap-2 text-center">
+        <div className="rounded bg-slate-950 p-2">
+          <p className="text-xs text-slate-400">Pageviews</p>
+          <p className="text-lg font-bold text-white">
+            {formatarNumeroPtBr(dados.pageviews)}
+          </p>
+        </div>
+        <div className="rounded bg-slate-950 p-2">
+          <p className="text-xs text-slate-400">Visitantes</p>
+          <p className="text-lg font-bold text-white">
+            {formatarNumeroPtBr(dados.visitantes)}
+          </p>
+        </div>
+        <div className="rounded bg-slate-950 p-2">
+          <p className="text-xs text-slate-400">Visitas</p>
+          <p className="text-lg font-bold text-white">
+            {formatarNumeroPtBr(dados.visitas)}
+          </p>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/** Visão executiva de uso do app (GA4) e sites web (Umami). */
 export function PaginaPanorama({
   token,
   api,
@@ -143,7 +180,13 @@ export function PaginaPanorama({
 
           {dados.umami_erro && (
             <div className="rounded-lg border border-amber-700 bg-amber-950/50 p-3 text-sm text-amber-200">
-              Erro ao consultar Umami Web: {dados.umami_erro}
+              Erro ao consultar Umami (arestaclimb.com): {dados.umami_erro}
+            </div>
+          )}
+
+          {dados.umami_aresta_cc_erro && (
+            <div className="rounded-lg border border-amber-700 bg-amber-950/50 p-3 text-sm text-amber-200">
+              Erro ao consultar Umami (aresta.cc): {dados.umami_aresta_cc_erro}
             </div>
           )}
 
@@ -417,31 +460,17 @@ export function PaginaPanorama({
               </div>
 
               {dados.umami_web && (
-                <div className="rounded-xl border border-slate-800 bg-slate-900 p-4">
-                  <h3 className="text-sm font-semibold text-white">
-                    Site Institucional (Umami Web)
-                  </h3>
-                  <div className="mt-3 grid grid-cols-3 gap-2 text-center">
-                    <div className="rounded bg-slate-950 p-2">
-                      <p className="text-xs text-slate-400">Pageviews</p>
-                      <p className="text-lg font-bold text-white">
-                        {formatarNumeroPtBr(dados.umami_web.pageviews)}
-                      </p>
-                    </div>
-                    <div className="rounded bg-slate-950 p-2">
-                      <p className="text-xs text-slate-400">Visitantes</p>
-                      <p className="text-lg font-bold text-white">
-                        {formatarNumeroPtBr(dados.umami_web.visitantes)}
-                      </p>
-                    </div>
-                    <div className="rounded bg-slate-950 p-2">
-                      <p className="text-xs text-slate-400">Visitas</p>
-                      <p className="text-lg font-bold text-white">
-                        {formatarNumeroPtBr(dados.umami_web.visitas)}
-                      </p>
-                    </div>
-                  </div>
-                </div>
+                <CartaoUmami
+                  titulo="Site Institucional — arestaclimb.com (Umami)"
+                  dados={dados.umami_web}
+                />
+              )}
+
+              {dados.umami_aresta_cc && (
+                <CartaoUmami
+                  titulo="App Links — aresta.cc (Umami)"
+                  dados={dados.umami_aresta_cc}
+                />
               )}
             </div>
           </div>

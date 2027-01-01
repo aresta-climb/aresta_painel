@@ -23,7 +23,7 @@ Painel web **100% privado** de observabilidade operacional, métricas de uso e c
 
 - **Frontend SPA (`src/`):** React 19 + TypeScript estrito + Vite + Tailwind CSS v4 + Apache ECharts (`SVGRenderer`) + `@sentry/react` (`LimiteErroPainel` + hooks `onUncaughtError`/`onCaughtError`) + `@supabase/supabase-js`.
 - **Decodificadores Client-Side (`src/decodificadores/`):** descompressão `.json.gz` via `DecompressionStream('gzip')`, decodificação `.binarypb` via `aresta_api/proto/generated/ts/` com resolução *first-wins* de enums e serialização YAML determinística (`NaN` e `codigo_wmo < 0` mapeados para `null`).
-- **Edge Worker (`worker/entrada.ts` + `wrangler.jsonc` + `public/_headers`):** Cloudflare Workers Static Assets com `run_worker_first: ["/api/*", "/robots.txt", "/health"]`, encaminhando `/api/v1/painel/*` e `/health` ao BFF via Service Binding `PAINEL_API`.
+- **Edge Worker (`worker/entrada.ts` + `wrangler.jsonc` + `public/_headers`):** Cloudflare Workers Static Assets com `run_worker_first: ["/api/*", "/robots.txt", "/health"]`, encaminhando `/api/v1/painel/*` e `/health` ao BFF via Service Binding `PAINEL_API`. Deploy contínuo da `main` gerenciado nativamente pelo **Cloudflare Workers Builds** (sem `CLOUDFLARE_API_TOKEN` no GitHub).
 - **Contratos Canônicos (`aresta_api/`):** submódulo oficial contendo `openapi/generated/ts/painel.ts`, `openapi/generated/ts/clima_dinamico.ts` e `proto/generated/ts/{indice,croqui,traducao_croqui,serving,dinamico}.ts`.
 
 ## Variáveis Públicas de Build
