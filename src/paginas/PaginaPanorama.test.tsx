@@ -31,6 +31,8 @@ describe("PaginaPanorama", () => {
     expect(screen.getByText("home_salvos_offline")).toBeInTheDocument();
     expect(screen.getByText(/Latência pendente de cadastro no GA4/i)).toBeInTheDocument();
     expect(screen.getByText("640")).toBeInTheDocument();
+    expect(screen.getByText("190")).toBeInTheDocument();
+    expect(screen.getByText(/aresta\.cc/i)).toBeInTheDocument();
     expect(screen.getByRole("img", { name: "Sessões por dia" })).toBeInTheDocument();
 
     // Alterna normalização histórica (2x -> 1x) e verifica atualização imediata
@@ -76,6 +78,8 @@ describe("PaginaPanorama", () => {
             fonte_ga4_indisponivel: "Cota GA4 excedida",
             umami_web: null,
             umami_erro: "Umami indisponível",
+            umami_aresta_cc: null,
+            umami_aresta_cc_erro: "Umami aresta.cc indisponível",
             latencia_pendente_cadastro_ga4: false,
             latencia_por_tier: [{ tier_dispositivo: "medio", media_ms: 145, amostras: 40 }],
           };
@@ -90,6 +94,7 @@ describe("PaginaPanorama", () => {
       expect(screen.getByText(/Cota GA4 excedida/)).toBeInTheDocument();
     });
     expect(screen.getByText(/Umami indisponível/)).toBeInTheDocument();
+    expect(screen.getByText(/Umami aresta\.cc indisponível/)).toBeInTheDocument();
     expect(screen.getByText(/145 ms/)).toBeInTheDocument();
 
     const apiFalha: typeof apiBase = Object.assign(
