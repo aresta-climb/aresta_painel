@@ -39,6 +39,7 @@ Essa regra é garantida em CI pelo teste de arquitetura `test/arquitetura/cabeca
 ## VIII. Fail-Fast, Privacidade Fail-Closed e Observabilidade Obrigatória no Sentry
 - **Fail-Closed por Padrão:** nenhuma tela operacional é renderizada sem sessão autenticada e papel explícito (`admin`, `dev` ou `autor_croqui`) retornado por `GET /api/v1/painel/sessao`; contas sem papel veem apenas a tela de Acesso Restrito;
 - **Zero Fallbacks Silenciosos:** proibido engolir erros com `catch {}` vazio; toda falha inesperada de API, decodificação ou renderização é exibida de forma explícita e reportada ao projeto Sentry `aresta-painel` via `@sentry/react` (removendo cabeçalhos sensíveis em `beforeSend`).
+- **Honestidade de Relato (Fail-Fast na Comunicação):** seja estritamente honesto em respostas, descrições de PR, diagnósticos e revisões: destaque com proeminência qualquer falha conhecida, lacuna de teste, verificação não executada ou pendente, efeito colateral fora do escopo ou dado ausente/parcial — nunca os omita nem minimize para aparentar sucesso. Trate *"testes passaram"* como fato restrito ao que foi exercitado, jamais como prova absoluta de ausência de defeitos.
 
 ## IX. Responsividade Inegociável da UI e Decodificação Client-Side Não Bloqueante
 - Descompressão `.json.gz` (`DecompressionStream('gzip')`), decodificação `.binarypb` e reconstrução YAML acontecem 100% no navegador do operador de forma assíncrona, sem travar a thread de interface.
@@ -57,3 +58,6 @@ Essa regra é garantida em CI pelo teste de arquitetura `test/arquitetura/cabeca
 ## XIII. Anti-Indexação e Zero Segredos no Cliente
 - `worker/entrada.ts` serve `robots.txt` com `Disallow: /` e anexa `X-Robots-Tag: noindex, nofollow, noarchive`, `Content-Security-Policy`, `X-Content-Type-Options: nosniff` e `Referrer-Policy: same-origin` a todas as respostas;
 - Apenas chaves públicas intencionais (`VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY`, `VITE_SENTRY_DSN`) podem existir no bundle cliente. Jamais inclua tokens secretos no cliente.
+
+---
+> **Nota para Agentes Autônomos**: Vocês estão estritamente obrigados a considerar este documento como diretriz de mais alta prioridade ao planejar arquitetura, sugerir refatorações ou implementar novas rotinas (incluindo o uso do OpenSpec). Seja rigorosamente honesto em todas as suas respostas e relatórios: jamais oculte ou suavize limitações, etapas incompletas, chamadas pendentes ou contraevidências para entregar uma narrativa de sucesso.
