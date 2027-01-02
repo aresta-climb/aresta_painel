@@ -7,7 +7,7 @@
  * autorizado com escopo estrito por papel RBAC).
  */
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import type { RespostaSessaoPainel } from "../aresta_api/openapi/generated/ts/painel.ts";
 import { LimiteErroPainel } from "./componentes/LimiteErroPainel.tsx";
 import { PaginaClimaObservabilidade } from "./paginas/PaginaClimaObservabilidade.tsx";
@@ -74,45 +74,104 @@ const ABAS_POR_PAPEL: Readonly<
   autor_croqui: [{ id: "croqui", rotulo: "Croquis" }],
 };
 
+const TODAS_ABAS = new Set<AbaPainel>([
+  "panorama",
+  "croqui",
+  "backends",
+  "sentry",
+  "clima",
+  "dados",
+  "contas",
+]);
+
+function lerAbaDoHash(): AbaPainel | null {
+  const bruto = globalThis.location.hash.replace(/^#/, "").trim();
+  return TODAS_ABAS.has(bruto as AbaPainel) ? (bruto as AbaPainel) : null;
+}
+
+function resolverAbaPermitida(
+  papel: "admin" | "dev" | "autor_croqui",
+  candidata: AbaPainel | null,
+): AbaPainel {
+  const permitidas = ABAS_POR_PAPEL[papel];
+  if (candidata && permitidas.some((aba) => aba.id === candidata)) {
+    return candidata;
+  }
+  return permitidas[0].id;
+}
+
 /** Aplicação raiz protegida por `LimiteErroPainel`, Supabase Auth e RBAC Fail-Closed. */
 export function App({ autenticacao, api, relatorSentry }: PropsApp) {
   const [estado, setEstado] = useState<EstadoSessaoApp>({ fase: "carregando" });
-  const [abaAtiva, setAbaAtiva] = useState<AbaPainel>("panorama");
+  const [abaAtiva, setAbaAtiva] = useState<AbaPainel>(
+    () => lerAbaDoHash() ?? "panorama",
+  );
   const [croquiSelecionado, setCroquiSelecionado] = useState<string | undefined>(
     undefined,
   );
+  const estadoRef = useRef<EstadoSessaoApp>(estado);
+  const abaAtivaRef = useRef<AbaPainel>(abaAtiva);
+
+  const atualizarEstado = useCallback((proximo: EstadoSessaoApp) => {
+    estadoRef.current = proximo;
+    setEstado(proximo);
+  }, []);
+
+  const selecionarAba = useCallback((aba: AbaPainel) => {
+    abaAtivaRef.current = aba;
+    setAbaAtiva(aba);
+    globalThis.history.replaceState(null, "", `#${aba}`);
+  }, []);
 
   const validarSessaoNoBff = useCallback(
     async (sessaoAuth: SessaoAuthPainel | null) => {
       if (!sessaoAuth) {
-        setEstado({ fase: "nao_autenticado" });
+        atualizarEstado({ fase: "nao_autenticado" });
         return;
       }
-      setEstado({ fase: "carregando" });
+
+      const atual = estadoRef.current;
+      const jaAutorizado = atual.fase === "autorizado";
+      // Retorno de foco à aba do navegador reemite o mesmo access_token via Supabase Auth:
+      // ignora em no-op para jamais desmontar páginas ou perder filtros/estado local.
+      if (jaAutorizado && atual.token === sessaoAuth.tokenAcesso) {
+        return;
+      }
+
+      if (!jaAutorizado) {
+        atualizarEstado({ fase: "carregando" });
+      }
       try {
         const sessao = await api.obterSessao(sessaoAuth.tokenAcesso);
         if (!sessao.autorizado || !sessao.papel) {
-          setEstado({
+          atualizarEstado({
             fase: "acesso_restrito",
             email: sessao.email ?? sessaoAuth.email,
           });
           return;
         }
-        setEstado({
+        const mesmoUsuario = jaAutorizado && atual.sessao.email === sessao.email;
+        const abaCandidata = mesmoUsuario
+          ? abaAtivaRef.current
+          : !jaAutorizado
+            ? lerAbaDoHash()
+            : null;
+        const proximaAba = resolverAbaPermitida(sessao.papel, abaCandidata);
+        atualizarEstado({
           fase: "autorizado",
           token: sessaoAuth.tokenAcesso,
           sessao,
         });
-        setAbaAtiva(sessao.papel === "autor_croqui" ? "croqui" : "panorama");
+        selecionarAba(proximaAba);
       } catch (falha) {
-        setEstado({
+        atualizarEstado({
           fase: "erro_sessao",
           mensagem: (falha as Error).message,
           sessaoAuth,
         });
       }
     },
-    [api],
+    [api, atualizarEstado, selecionarAba],
   );
 
   useEffect(() => {
@@ -123,7 +182,7 @@ export function App({ autenticacao, api, relatorSentry }: PropsApp) {
         if (ativo) void validarSessaoNoBff(sessaoAuth);
       })
       .catch(() => {
-        if (ativo) setEstado({ fase: "nao_autenticado" });
+        if (ativo) atualizarEstado({ fase: "nao_autenticado" });
       });
 
     const cancelar = autenticacao.observarSessao((novaSessao) => {
@@ -133,13 +192,18 @@ export function App({ autenticacao, api, relatorSentry }: PropsApp) {
       ativo = false;
       cancelar();
     };
-  }, [autenticacao, validarSessaoNoBff]);
+  }, [autenticacao, validarSessaoNoBff, atualizarEstado]);
 
   const aoSair = useCallback(() => {
     void autenticacao.sair().then(() => {
-      setEstado({ fase: "nao_autenticado" });
+      globalThis.history.replaceState(
+        null,
+        "",
+        `${globalThis.location.pathname}${globalThis.location.search}`,
+      );
+      atualizarEstado({ fase: "nao_autenticado" });
     });
-  }, [autenticacao]);
+  }, [autenticacao, atualizarEstado]);
 
   return (
     <LimiteErroPainel relatorSentry={relatorSentry}>
@@ -210,7 +274,7 @@ export function App({ autenticacao, api, relatorSentry }: PropsApp) {
                   <button
                     key={aba.id}
                     type="button"
-                    onClick={() => setAbaAtiva(aba.id)}
+                    onClick={() => selecionarAba(aba.id)}
                     className={`rounded-lg px-3 py-1.5 text-xs font-medium ${
                       abaAtiva === aba.id
                         ? "bg-emerald-600 text-white"
@@ -238,7 +302,7 @@ export function App({ autenticacao, api, relatorSentry }: PropsApp) {
                 api={api}
                 onSelecionarCroqui={(id) => {
                   setCroquiSelecionado(id);
-                  setAbaAtiva("croqui");
+                  selecionarAba("croqui");
                 }}
               />
             )}

@@ -282,14 +282,20 @@ export function PaginaGestaoContas({
                     {conta.croquis_permitidos.join(", ") || "—"}
                   </td>
                   <td className="px-4 py-3">
-                    {conta.ativo && (
-                      <button
-                        type="button"
-                        onClick={() => void aoRevogarConta(conta.id)}
-                        className="rounded border border-rose-700 px-3 py-1 text-xs text-rose-300 hover:bg-rose-950"
-                      >
-                        Revogar
-                      </button>
+                    {conta.protegido ? (
+                      <span className="inline-flex items-center rounded border border-amber-700/70 bg-amber-950/50 px-2.5 py-1 text-xs font-medium text-amber-300">
+                        Admin protegido
+                      </span>
+                    ) : (
+                      conta.ativo && (
+                        <button
+                          type="button"
+                          onClick={() => void aoRevogarConta(conta.id)}
+                          className="rounded border border-rose-700 px-3 py-1 text-xs text-rose-300 hover:bg-rose-950"
+                        >
+                          Revogar
+                        </button>
+                      )
                     )}
                   </td>
                 </tr>

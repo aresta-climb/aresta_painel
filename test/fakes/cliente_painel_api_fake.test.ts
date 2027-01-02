@@ -29,6 +29,29 @@ describe("ClientePainelApiFake", () => {
       status: 409,
     });
 
+    // Guarda 409 ADMIN_PROTEGIDO ao revogar ou rebaixar administrador protegido
+    const protegido = await fake.salvarConta("jwt-admin", {
+      email: "fundador@arestaclimb.com",
+      papel: "admin",
+      croquis_permitidos: [],
+    });
+    expect(protegido.protegido).toBe(false);
+    fake.contas.find((c) => c.id === protegido.id)!.protegido = true;
+    await expect(fake.revogarConta("jwt-admin", protegido.id)).rejects.toMatchObject({
+      status: 409,
+      codigo: "ADMIN_PROTEGIDO",
+    });
+    await expect(
+      fake.salvarConta("jwt-admin", {
+        email: "fundador@arestaclimb.com",
+        papel: "dev",
+        croquis_permitidos: [],
+      }),
+    ).rejects.toMatchObject({
+      status: 409,
+      codigo: "ADMIN_PROTEGIDO",
+    });
+
     expect((await fake.obterSaudeBackends("jwt-admin", {})).resumo_alvos.length).toBeGreaterThan(0);
     expect((await fake.obterErrosSentry("jwt-admin", {})).issues_abertas.length).toBeGreaterThan(0);
     expect((await fake.obterAnalyticsPanorama("jwt-admin", {})).escaladores_ativos.valor_atual).toBeGreaterThan(0);

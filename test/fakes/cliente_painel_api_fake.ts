@@ -113,6 +113,7 @@ export class ClientePainelApiFake implements InterfaceClientePainelApi {
       user_id: "u-admin",
       papel: "admin",
       ativo: true,
+      protegido: false,
       croquis_permitidos: [],
       criado_em: "2026-12-01T00:00:00Z",
       atualizado_em: "2026-12-01T00:00:00Z",
@@ -123,6 +124,7 @@ export class ClientePainelApiFake implements InterfaceClientePainelApi {
       user_id: "u-autor",
       papel: "autor_croqui",
       ativo: true,
+      protegido: false,
       croquis_permitidos: ["br_mg_cipo"],
       criado_em: "2026-12-02T00:00:00Z",
       atualizado_em: "2026-12-02T00:00:00Z",
@@ -177,6 +179,15 @@ export class ClientePainelApiFake implements InterfaceClientePainelApi {
     const existente = this.contas.find((c) => c.email_normalizado === emailNorm);
     const agora = "2026-12-26T02:00:00Z";
     if (existente) {
+      if (existente.protegido && (req.papel !== "admin" || req.ativo === false)) {
+        return Promise.reject(
+          new ErroHttpPainel(
+            409,
+            "ADMIN_PROTEGIDO",
+            "Operação bloqueada: administrador protegido não pode ser removido, desativado ou rebaixado.",
+          ),
+        );
+      }
       existente.papel = req.papel;
       existente.ativo = req.ativo ?? true;
       existente.croquis_permitidos = req.papel === "autor_croqui" ? [...req.croquis_permitidos] : [];
@@ -189,6 +200,7 @@ export class ClientePainelApiFake implements InterfaceClientePainelApi {
       user_id: null,
       papel: req.papel,
       ativo: req.ativo ?? true,
+      protegido: false,
       croquis_permitidos: req.papel === "autor_croqui" ? [...req.croquis_permitidos] : [],
       criado_em: agora,
       atualizado_em: agora,
@@ -205,6 +217,15 @@ export class ClientePainelApiFake implements InterfaceClientePainelApi {
     if (!conta) {
       return Promise.reject(
         new ErroHttpPainel(404, "CONTA_NAO_ENCONTRADA", "Conta não encontrada."),
+      );
+    }
+    if (conta.protegido) {
+      return Promise.reject(
+        new ErroHttpPainel(
+          409,
+          "ADMIN_PROTEGIDO",
+          "Operação bloqueada: administrador protegido não pode ser removido, desativado ou rebaixado.",
+        ),
       );
     }
     const adminsAtivos = this.contas.filter(
