@@ -67,4 +67,37 @@ describe("PaginaGestaoContas", () => {
       expect(screen.getByRole("alert")).toHaveTextContent("Falha ao salvar conta");
     });
   });
+
+  it("exibe badge Admin protegido sem botao Revogar e bloqueia rebaixamento via formulario", async () => {
+    const user = userEvent.setup();
+    const api = new ClientePainelApiFake();
+    api.contas.unshift({
+      id: "00000000-0000-4000-8000-000000000099",
+      email_normalizado: "fundador@arestaclimb.com",
+      user_id: "u-fundador",
+      papel: "admin",
+      ativo: true,
+      protegido: true,
+      croquis_permitidos: [],
+      criado_em: "2026-12-01T00:00:00Z",
+      atualizado_em: "2026-12-01T00:00:00Z",
+    });
+
+    render(<PaginaGestaoContas token="jwt-admin" api={api} />);
+
+    await waitFor(() => {
+      expect(screen.getByText("fundador@arestaclimb.com")).toBeInTheDocument();
+    });
+    expect(screen.getByText("Admin protegido")).toBeInTheDocument();
+    // 3 contas ativas, mas apenas 2 possuem botão Revogar (a protegida não possui)
+    expect(screen.getAllByRole("button", { name: /Revogar/i })).toHaveLength(2);
+
+    // Tentar rebaixar o admin protegido pelo formulário exibe erro 409 do backend
+    await user.type(screen.getByLabelText(/E-mail da conta/i), "fundador@arestaclimb.com");
+    await user.selectOptions(screen.getByLabelText(/^Papel$/i), "dev");
+    await user.click(screen.getByRole("button", { name: /Salvar conta/i }));
+    await waitFor(() => {
+      expect(screen.getByRole("alert")).toHaveTextContent(/administrador protegido/i);
+    });
+  });
 });
